@@ -1,0 +1,38 @@
+🚀 Log Analyzer (logen-app) has been deployed!
+
+Get the application URLs by running these commands:
+
+{{- if .Values.ingress.enabled }}
+{{- range $host := .Values.ingress.hosts }}
+  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}
+{{- end }}
+{{- else if contains "NodePort" .Values.service.type }}
+  export NODE_PORT_FASTAPI=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "logen-app.fullname" . }})
+  export NODE_PORT_STREAMLIT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[1].nodePort}" services {{ include "logen-app.fullname" . }})
+  export NODE_IP=$(kubectl get nodes --namespace {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
+  
+  FastAPI:   http://$NODE_IP:$NODE_PORT_FASTAPI
+  Streamlit: http://$NODE_IP:$NODE_PORT_STREAMLIT
+{{- else if contains "LoadBalancer" .Values.service.type }}
+  NOTE: It may take a few minutes for the LoadBalancer IP to be available.
+  Watch the status with: kubectl get --namespace {{ .Release.Namespace }} svc -w {{ include "logen-app.fullname" . }}
+  
+  export SERVICE_IP=$(kubectl get svc --namespace {{ .Release.Namespace }} {{ include "logen-app.fullname" . }} --template "{{"{{ range (index .status.loadBalancer.ingress 0) }}{{.}}{{ end }}"}}")
+  
+  FastAPI:   http://$SERVICE_IP:{{ .Values.service.fastapi.port }}
+  Streamlit: http://$SERVICE_IP:{{ .Values.service.streamlit.port }}
+{{- else if contains "ClusterIP" .Values.service.type }}
+  kubectl port-forward --namespace {{ .Release.Namespace }} svc/{{ include "logen-app.fullname" . }} 8000:{{ .Values.service.fastapi.port }} &
+  kubectl port-forward --namespace {{ .Release.Namespace }} svc/{{ include "logen-app.fullname" . }} 8501:{{ .Values.service.streamlit.port }} &
+  
+  FastAPI:   http://127.0.0.1:8000
+  Streamlit: http://127.0.0.1:8501
+{{- end }}
+
+📊 Resources Allocated:
+  CPU:     {{ .Values.resources.limits.cpu }} (limit) / {{ .Values.resources.requests.cpu }} (request)
+  Memory:  {{ .Values.resources.limits.memory }} (limit) / {{ .Values.resources.requests.memory }} (request)
+  Storage: {{ .Values.persistence.size }}
+
+📖 API Documentation: http://<SERVICE_URL>:{{ .Values.service.fastapi.port }}/docs
+

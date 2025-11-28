@@ -1,0 +1,113 @@
+# Default values for logen-app
+# This is a YAML-formatted file.
+
+replicaCount: 1
+
+image:
+  repository: logen-app
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext: {}
+
+securityContext: {}
+
+# Service configuration
+service:
+  type: ClusterIP
+  fastapi:
+    port: 8000
+    targetPort: 8025
+  streamlit:
+    port: 8501
+    targetPort: 8525
+
+# Ingress configuration
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: logen-app.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# Resource configuration - 16 vCPU
+resources:
+  limits:
+    cpu: "16"
+    memory: "32Gi"
+  requests:
+    cpu: "8"
+    memory: "16Gi"
+
+# Persistent Volume - 30GB disk space
+persistence:
+  enabled: true
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  size: 30Gi
+  mountPath: /app/data
+
+# Environment variables
+env:
+  PYTHONUNBUFFERED: "1"
+
+# Additional environment variables from secrets
+envFromSecrets: []
+
+# Liveness and readiness probes
+livenessProbe:
+  httpGet:
+    path: /health
+    port: fastapi
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: fastapi
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+# Autoscaling configuration
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Application specific configuration
+app:
+  fastapi:
+    enabled: true
+    command: "uvicorn main:app --host 0.0.0.0 --port 8025"
+  streamlit:
+    enabled: true
+    command: "streamlit run app.py --server.port 8525 --server.address 0.0.0.0"
+

@@ -1,0 +1,14 @@
+apiVersion: v2
+name: logen-app
+description: A Helm chart for Log Analyzer Application with Streamlit and FastAPI
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - log-analyzer
+  - streamlit
+  - fastapi
+  - python
+maintainers:
+  - name: DevOps Team
+

@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "logen-app.fullname" . }}
+  labels:
+    {{- include "logen-app.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.fastapi.port }}
+      targetPort: {{ .Values.service.fastapi.targetPort }}
+      protocol: TCP
+      name: fastapi
+    - port: {{ .Values.service.streamlit.port }}
+      targetPort: {{ .Values.service.streamlit.targetPort }}
+      protocol: TCP
+      name: streamlit
+  selector:
+    {{- include "logen-app.selectorLabels" . | nindent 4 }}
+
